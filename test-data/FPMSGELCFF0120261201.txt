@@ -1,0 +1,14 @@
+agent_no|product_code|product_name|date|policy_no|cff_option|life_priority|inforce|fna|pi|pad
+A001|SIP3|SmartInvest Premier 3|20261105|P-0001|1|Savings & Investment|Y|N|Y|Y
+A001|LST20|LifeShield Term 20|20261110|P-0002|2|Income Protection|Y|Y|N|N
+A002|MED1|MediCare One|20261101|P-0003|1|Medical / HealthCare|Y|Y|Y|N
+A002|SIP3|SmartInvest Premier 3|20261120|P-0004|1|Savings & Investment|Y|N|Y|Y
+A003|DEB1|DebtShield|20261103|P-0005|1|Debt Cancellation|Y|Y|N|Y
+A003|DEB1|DebtShield|20261125|P-0006|2|Debt Cancellation|Y|N|Y|Y
+A004|LEG1|Legacy One|20261107|P-0007|1|Legacy Planning|N|Y|Y|Y
+A004|RET1|RetireWell|20261108|P-0008|3|Retirement Income|Y|N|Y|Y
+A005|EDU1|EduFund|20261109|P-0009|2|Children's Education|Y|N|N|N
+A005|RET1|RetireWell|20261112|P-0010|1|Retirement Income|Y|N|Y|N
+A006|LEG1|Legacy One|20261115|P-0011|1|Legacy Planning|Y|Y|Y|Y
+A006|MED1|MediCare One|20261116|P-0012|2|Medical / HealthCare|Y|Y|N|N
+A007|INC1|IncomeSafe|20261118|P-0013|2|Income Protection|Y|N|N|Y

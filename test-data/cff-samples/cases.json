@@ -1,0 +1,181 @@
+[
+ {
+  "id": "CFF-2001",
+  "client": "Sample Client One",
+  "nric": "800101-14-0001",
+  "income": 120000,
+  "life_priority": "Savings & Investment",
+  "plan_code": "SIP3",
+  "plan_name": "SmartInvest Premier 3",
+  "sum_assured": 20000,
+  "premium": 2500.0,
+  "frequency": "MONTHLY",
+  "shortfall": null,
+  "form_annualised": 30000,
+  "quote_annualised": 30000,
+  "quote_benefit": 20000,
+  "pi_reason": null,
+  "expected": {
+   "premium": "match",
+   "plan": "match",
+   "sum_assured": "not_applicable"
+  }
+ },
+ {
+  "id": "CFF-2002",
+  "client": "Sample Client Two",
+  "nric": "850505-10-0002",
+  "income": 60000,
+  "life_priority": "Savings & Investment",
+  "plan_code": "SIP3",
+  "plan_name": "SmartInvest Premier 3",
+  "sum_assured": 15000,
+  "premium": 3000.0,
+  "frequency": "MONTHLY",
+  "shortfall": null,
+  "form_annualised": 36000,
+  "quote_annualised": 38400,
+  "quote_benefit": 15000,
+  "pi_reason": "Premium is paid by the client's parents (RM 30,000 a year).",
+  "expected": {
+   "premium": "mismatch",
+   "plan": "match",
+   "sum_assured": "not_applicable"
+  }
+ },
+ {
+  "id": "CFF-2003",
+  "client": "Sample Client Three",
+  "nric": "900909-08-0003",
+  "income": 150000,
+  "life_priority": "Income Protection",
+  "plan_code": "LST20",
+  "plan_name": "LifeShield Term 20",
+  "sum_assured": 500000,
+  "premium": 6000.0,
+  "frequency": "YEARLY",
+  "shortfall": 400000,
+  "form_annualised": 6000,
+  "quote_annualised": 6000,
+  "quote_benefit": 500000,
+  "pi_reason": null,
+  "form_plan_text": "LST 20",
+  "expected": {
+   "premium": "match",
+   "plan": "match",
+   "sum_assured": "mismatch"
+  }
+ },
+ {
+  "id": "CFF-2004",
+  "client": "Sample Client Four",
+  "nric": "780303-01-0004",
+  "income": 90000,
+  "life_priority": "Medical / HealthCare",
+  "plan_code": "MED1",
+  "plan_name": "MediCare One",
+  "sum_assured": 100000,
+  "premium": 250.0,
+  "frequency": "MONTHLY",
+  "shortfall": 100000,
+  "form_annualised": 3000,
+  "quote_annualised": 3000,
+  "quote_benefit": 105000,
+  "pi_reason": null,
+  "form_plan_text": "MediCare One (MED1)",
+  "expected": {
+   "premium": "match",
+   "plan": "match",
+   "sum_assured": "match"
+  }
+ },
+ {
+  "id": "CFF-2005",
+  "client": "Sample Client Five",
+  "nric": "820707-05-0005",
+  "income": 70000,
+  "life_priority": "Debt Cancellation",
+  "plan_code": "DEB1",
+  "plan_name": "DebtShield",
+  "sum_assured": 300000,
+  "premium": 1800.0,
+  "frequency": "YEARLY",
+  "shortfall": 300000,
+  "form_annualised": 1800,
+  "quote_annualised": 1800,
+  "quote_benefit": 300000,
+  "pi_reason": null,
+  "form_plan_text": "DebtShield Plus",
+  "expected": {
+   "premium": "match",
+   "plan": "mismatch",
+   "sum_assured": "match"
+  }
+ },
+ {
+  "id": "CFF-2006",
+  "client": "Sample Client Six",
+  "nric": "750909-10-0006",
+  "income": 200000,
+  "life_priority": "Legacy Planning",
+  "plan_code": "LEG1",
+  "plan_name": "Legacy One",
+  "sum_assured": 1000000,
+  "premium": 2000.0,
+  "frequency": "QUARTERLY",
+  "shortfall": 1000000,
+  "form_annualised": 8000,
+  "quote_annualised": 8000,
+  "quote_benefit": 1000000,
+  "pi_reason": null,
+  "expected": {
+   "premium": "match",
+   "plan": "match",
+   "sum_assured": "match"
+  }
+ },
+ {
+  "id": "CFF-2007",
+  "client": "Sample Client Seven",
+  "nric": "700101-14-0007",
+  "income": 80000,
+  "life_priority": "Retirement Income",
+  "plan_code": "RET1",
+  "plan_name": "RetireWell",
+  "sum_assured": 50000,
+  "premium": 500.0,
+  "frequency": "MONTHLY",
+  "shortfall": null,
+  "form_annualised": 6000,
+  "quote_annualised": 6000,
+  "quote_benefit": 50000,
+  "pi_reason": null,
+  "expected": {
+   "premium": "match",
+   "plan": "match",
+   "sum_assured": "not_applicable"
+  }
+ },
+ {
+  "id": "CFF-2008",
+  "client": "Sample Client Eight",
+  "nric": "880808-08-0008",
+  "income": 40000,
+  "life_priority": "Children's Education",
+  "plan_code": "EDU1",
+  "plan_name": "EduFund",
+  "sum_assured": 60000,
+  "premium": 1250.0,
+  "frequency": "MONTHLY",
+  "shortfall": null,
+  "form_annualised": 15000,
+  "quote_annualised": 15000,
+  "quote_benefit": 60000,
+  "pi_reason": "Premium shared with the spouse (RM 7,500 a year).",
+  "expected": {
+   "premium": "match",
+   "plan": "match",
+   "sum_assured": "not_applicable"
+  }
+ }
+]

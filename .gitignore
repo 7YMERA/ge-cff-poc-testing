@@ -1,0 +1,14 @@
+# Secrets & local env
+automation/.env
+*.local
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Run outputs (screenshots, downloads, generated Excel reports)
+results/
+staged/
+thumbs/
