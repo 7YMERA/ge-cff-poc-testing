@@ -179,11 +179,13 @@ def main():
         "sample_results": c.state.get("sample_results", {}),
     }
     xlsx = report.write_report(results, scenarios, outdir, info)
+    md = report.write_analysis_report(results, scenarios, outdir, info, xlsx)
 
     cnt = {k: sum(1 for r in results if r["status"] == k) for k in ("Pass", "Fail", "Blocked", "Not Run")}
     print("\n" + "=" * 68)
     print(f"PASS {cnt['Pass']}   FAIL {cnt['Fail']}   BLOCKED {cnt['Blocked']}   NOT RUN {cnt['Not Run']}   TOTAL {len(results)}")
     print(f"Excel report : {xlsx}")
+    print(f"Analysis MD  : {md}")
     print(f"JSON results : {outdir / 'results.json'}")
     print("=" * 68)
     return 1 if cnt["Fail"] else 0

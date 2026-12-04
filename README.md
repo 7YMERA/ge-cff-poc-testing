@@ -11,7 +11,7 @@ Playwright (Python) end-to-end test suite for the Great Eastern Customer Fact Fi
 | `automation/core.py` | Multi-role Playwright context (`Checker`, `Approver`, `Admin`), red-box / green-banner PASS/FAIL/BLOCKED evidence capture, runner. |
 | `automation/cff_flow.py` | Reusable portal flows (unique run-stamped uploads, case summary parser, area overrides, confirm/approve/reject, FPMS panel, review rules, quotation cross-check). |
 | `automation/prepare_test_data.py` | Generates crafted test data files (`TD-CFF-01..10.pdf`, `TD-CFF-01.quotation.pdf`, `CFF-2004-blank-benefit.quotation.pdf`, PNG/JPG/TIFF images, blank PDF, `.docx`, `.csv`, `.xlsx`). |
-| `automation/report.py` | Writes a timestamped copy of the V1.2 workbook with filled module sheets, `Issue Register`, `Run Log`, `Sample Case Results`, evidence hyperlinks, and an `Evidence Gallery` sheet. |
+| `automation/report.py` | Writes a timestamped copy of the V1.2 workbook (module sheets, `Issue Register`, `Run Log`, `Sample Case Results`, evidence hyperlinks, `Evidence Gallery`) plus an `ANALYSIS_REPORT.md` executive breakdown. |
 | `automation/run_tests.py` | CLI runner for all 56 scenarios. |
 | `automation/tests/m01_*.py .. m12_*.py` | All 12 test modules (`TC-LOG-01` through `TC-E2E-03`). |
 | `test-data/` | Local copies of `MPOS FRMCFF.pdf`, `MPOS Quotation.pdf`, `FPMSGELCFF0120261201.txt`, `cff-samples/` (`CFF-2001..2008`), and `crafted/`. |

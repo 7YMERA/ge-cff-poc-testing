@@ -226,3 +226,120 @@ def write_report(results, scenarios, outdir: Path, info: dict) -> Path:
 
     wb.save(xlsx)
     return xlsx
+
+
+def write_analysis_report(results, scenarios, outdir: Path, info: dict, xlsx_path: Path) -> Path:
+    """Generate a shareable Markdown analysis report (ANALYSIS_REPORT.md) per run,
+    similar to denis-asia-testing's FINAL_REPORT.md."""
+    md_path = outdir / "ANALYSIS_REPORT.md"
+    counts = {k: sum(1 for r in results if r["status"] == k) for k in ("Pass", "Fail", "Blocked", "Not Run")}
+    total = len(results)
+    executed = counts["Pass"] + counts["Fail"]
+    exec_pct = (executed / total * 100) if total else 0.0
+    pass_pct = (counts["Pass"] / executed * 100) if executed else 0.0
+    overall_pct = (counts["Pass"] / total * 100) if total else 0.0
+
+    health = "NOT STARTED" if executed == 0 else ("GREEN" if counts["Fail"] == 0 else "AMBER")
+    date_s = info["started"].strftime("%d %b %Y %H:%M")
+
+    lines = [
+        f"# Great Eastern CFF Review POC — Automated Test Analysis ({date_s})",
+        "",
+        f"- **Portal**: {info['base_url']}",
+        f"- **Tester**: {info['tester']} ({info['browser']}, {round(info['duration_sec'] / 60, 1)} min)",
+        f"- **Workbook**: `{xlsx_path.name}`",
+        f"- **Overall Health**: **{health}** — **{counts['Pass']} Pass**, **{counts['Fail']} Fail**, "
+        f"**{counts['Blocked']} Blocked**, **{counts['Not Run']} Not Run** (Total: {total}; "
+        f"{exec_pct:.1f}% executed; {pass_pct:.1f}% pass rate of executed / {overall_pct:.1f}% of total)",
+        "",
+        "## Results by Module",
+        "",
+        "| Module | Total | Pass | Fail | Blocked | Not Run | % Pass (Exec) | Health |",
+        "|---|---:|---:|---:|---:|---:|---:|---|",
+    ]
+
+    by_id = {r["id"]: r for r in results}
+    mods = OrderedDict()
+    for tid, sc in scenarios.items():
+        mods.setdefault(sc["module"], []).append(by_id[tid])
+
+    for mod, rs in mods.items():
+        mc = {k: sum(1 for r in rs if r["status"] == k) for k in ("Pass", "Fail", "Blocked", "Not Run")}
+        m_exec = mc["Pass"] + mc["Fail"]
+        m_pct = f"{(mc['Pass'] / m_exec * 100):.0f}%" if m_exec else "—"
+        m_health = "Attention" if mc["Fail"] else ("Not started" if mc["Not Run"] == len(rs) else ("Partial" if mc["Blocked"] or mc["Not Run"] else "Clear"))
+        lines.append(f"| {mod} | {len(rs)} | {mc['Pass']} | {mc['Fail']} | {mc['Blocked']} | {mc['Not Run']} | {m_pct} | {m_health} |")
+
+    # SOW Success Criteria section
+    sr = (info.get("sample_results") or {}).get("TD-MPOS")
+    lines.extend(["", "## SOW Success Criteria (TD-MPOS Sample)"])
+    if sr:
+        fs, fc = sr.get("fields_specified"), sr.get("fields_correct")
+        acc = f"{fc}/{fs} ({fc / fs * 100:.1f}%)" if fs and fc is not None else "Not measured this run"
+        t_up, t_res = sr.get("uploaded_at"), sr.get("results_at")
+        if isinstance(t_up, datetime) and isinstance(t_res, datetime):
+            mins = round((t_res - t_up).total_seconds() / 60.0, 2)
+            sla = f"{mins} min ({'Within 10 min' if mins <= 10 else 'EXCEEDS 10 min'})"
+        else:
+            sla = "Not measured this run"
+        lines.extend([
+            f"- **Field-level extraction accuracy** (target >= 85%): {acc}",
+            f"- **AI Verdict**: {sr.get('ai_verdict') or 'Not measured this run'}",
+            f"- **Processing time** (target <= 10 min): {sla}",
+        ])
+    else:
+        lines.append("- Not executed in this run (run `TC-UPL-02`, `TC-EXT-01`, `TC-E2E-03` without `--skip-uploads` to record SOW timings and accuracy).")
+
+    # Categorise failures: SOW/FRS Gaps vs Functional Defects
+    fails = [r for r in results if r["status"] == "Fail"]
+    sow_gaps = [r for r in fails if "SOW/FRS gap" in r["actual"] or "gap:" in r["actual"]]
+    defects = [r for r in fails if r not in sow_gaps]
+
+    lines.extend(["", f"## Failures & Root-Cause Analysis ({len(fails)} total)"])
+    if not fails:
+        lines.append("No failed scenarios in this run.")
+    else:
+        def _fmt_fail_group(heading, items):
+            if not items:
+                return
+            lines.extend(["", f"### {heading} ({len(items)})", ""])
+            for i, r in enumerate(items, 1):
+                sc = scenarios.get(r["id"], {})
+                frs = f" (`{sc['frs']}`)" if sc.get("frs") else ""
+                proof = r.get("proof") or (r["evidence"][-1] if r.get("evidence") else "")
+                ev_str = ""
+                if proof:
+                    p_obj = Path(proof)
+                    try:
+                        rel = str(p_obj.relative_to(outdir)).replace("\\", "/")
+                    except ValueError:
+                        rel = f"evidence/{p_obj.name}"
+                    ev_str = f"[{rel}]({rel})"
+                lines.append(f"{i}. **{r['id']}** — *{sc.get('title', '')}*{frs} [{sc.get('priority', '')}]")
+                lines.append(f"   - **Observed**: {r['actual']}")
+                if r.get("remark"):
+                    lines.append(f"   - **Diagnostics**: {r['remark']}")
+                if ev_str:
+                    lines.append(f"   - **Screenshot**: {ev_str}")
+
+        _fmt_fail_group("SOW / FRS Gaps (Not Yet Implemented in Portal)", sow_gaps)
+        _fmt_fail_group("Functional / Extraction / Script Defects", defects)
+
+    # Blocked scenarios
+    blocked = [r for r in results if r["status"] == "Blocked"]
+    if blocked:
+        lines.extend(["", f"## Blocked Scenarios ({len(blocked)})", ""])
+        for r in blocked:
+            sc = scenarios.get(r["id"], {})
+            lines.append(f"- **{r['id']}** (*{sc.get('title', '')}*): {r['actual']}")
+
+    # Passed highlights
+    passed = [r for r in results if r["status"] == "Pass"]
+    if passed:
+        lines.extend(["", f"## Passed Scenarios ({len(passed)})", ""])
+        for r in passed:
+            sc = scenarios.get(r["id"], {})
+            lines.append(f"- **{r['id']}** ({r['seconds']}s) — {sc.get('title', '')}: {r['actual'][:220]}")
+
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return md_path
