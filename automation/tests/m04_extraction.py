@@ -21,7 +21,9 @@ def ext_01(c):
         ("Annualised premium RM 48,000", bool(re.search(r"48,000", s["pi_text"]))),
         ("Life Priority Savings & Investment", "Savings & Investment" in full),
         ("Plan SIP3 / SmartInvest Premier 3", bool(re.search(r"SIP3|SmartInvest\s+Premier\s+3", full, re.I))),
-        ("Section M P/I reason / income sources", bool(re.search(r"family|50,000|24,000|allowance|reason:", s["pi_text"], re.I))),
+        ("Section M P/I reason / income sources",
+         "reason: (none)" not in s["pi_text"].lower()
+         and bool(re.search(r"family|50,000|24,000|allowance", s["pi_text"], re.I))),
         ("PAD client needs populated", len(s["pad_text"]) > 80 and "(empty)" not in s["pad_text"]),
         ("P/I ratio computed (87.3%)", "87.3%" in s["pi_text"]),
     ]

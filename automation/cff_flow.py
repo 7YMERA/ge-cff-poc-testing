@@ -102,8 +102,12 @@ def upload_form(c, file_path: Path, *, stem_override: str = None, unique: bool =
                 if m:
                     case_id = m.group(1)
     elif status == "failed":
-        err_el = item.locator(".text-fail").first
-        error = err_el.inner_text().strip() if err_el.count() else item.inner_text().strip()
+        err_el = item.locator("span.text-fail:not([data-slot='badge'])").first
+        if err_el.count():
+            error = err_el.inner_text().strip()
+        else:
+            # Fallback: all text inside the list item excluding filename/status pill
+            error = item.inner_text().strip()
     else:
         error = f"Timed out after {max_wait}s waiting for upload '{fname}' to finish reading."
 

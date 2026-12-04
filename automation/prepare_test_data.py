@@ -364,9 +364,26 @@ def _write_quotation_pdf(path: Path, client: str, plan_name: str, plan_code: str
     p.line(f"Product Name: {plan_name} ({plan_code})        Premium Mode: {mode}")
     p.line(f"Life Assured's Details    Name: {client.upper()}")
     p.gap()
-    p.line("Plan                                   Benefit Amount (RM)   Annualised Premium (RM)   Monthly Premium (RM)", 9, True)
-    p.line(f"Basic Plan: {plan_name} ({plan_code})        {benefit_str}        {_rm(annualised)}        {_rm(monthly)}", 9)
-    p.line(f"Total (RM)                                                      {_rm(annualised)}        {_rm(monthly)}", 9, True)
+    # Draw columns at explicit x-coordinates so a blank Benefit Amount cannot column-shift into Annualised Premium
+    y_head = p.y
+    c.setFont("Helvetica-Bold", 9)
+    c.drawString(48, y_head, "Plan")
+    c.drawString(260, y_head, "Benefit Amount (RM)")
+    c.drawString(375, y_head, "Annualised Premium (RM)")
+    c.drawString(495, y_head, "Monthly Premium (RM)")
+
+    y_row = y_head - 18
+    c.setFont("Helvetica", 9)
+    c.drawString(48, y_row, f"Basic Plan: {plan_name} ({plan_code})")
+    c.drawString(260, y_row, benefit_str.strip() if benefit_str.strip() else "— (blank)")
+    c.drawString(375, y_row, _rm(annualised))
+    c.drawString(495, y_row, _rm(monthly))
+
+    y_tot = y_row - 18
+    c.setFont("Helvetica-Bold", 9)
+    c.drawString(48, y_tot, "Total (RM)")
+    c.drawString(375, y_tot, _rm(annualised))
+    c.drawString(495, y_tot, _rm(monthly))
     c.showPage()
     c.save()
     path.write_bytes(buf.getvalue())
