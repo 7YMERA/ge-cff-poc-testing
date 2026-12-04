@@ -8,26 +8,46 @@ from core import Blocked, tc
 
 @tc("TC-UPL-01")
 def upl_01(c):
-    """Upload the Master Listing (Excel) — FR-DL-01, FR-DL-02."""
+    """Upload the Master Listing (Excel) — FR-DL-01, FR-DL-02 (PGECFFR-32)."""
     cf.goto_master_list(c, role="Checker")
-    panel = cf.open_add_forms(c)
-    # Check whether the portal provides an Excel Master Listing upload or accepts .xlsx
-    accept_attr = panel.locator("input[type='file']").first.get_attribute("accept") or ""
-    excel_btn = c.page.locator("main button").filter(has_text=re.compile(r"master\s+list|excel|xlsx", re.I))
-    c.shot("master_list_upload_controls")
-
-    if ".xlsx" not in accept_attr.lower() and excel_btn.count() == 0:
-        # Also attempt uploading the sample .xlsx to confirm rejection behavior
-        xlsx_path = config.CRAFTED_DIR / "TD-MASTER-LISTING.xlsx"
-        res = cf.upload_form(c, xlsx_path, stem_override="TD-MASTER-LISTING", unique=True, timeout_sec=20)
+    ml_btn = c.page.get_by_role("button", name="Master Listing", exact=True)
+    if ml_btn.count() == 0:
+        panel = cf.open_add_forms(c)
         c.check(
-            res["ok"],
-            "Master Listing (.xlsx) uploaded and populated Missing Form cases",
-            f"SOW/FRS gap (FR-DL-01, FR-DL-02): Portal has no Master Listing Excel upload; Add forms only accepts '{accept_attr}' "
-            f"and rejected .xlsx with: {res['error']}. 'Missing Form' status is not implemented.",
+            False,
+            "Master Listing Excel upload button available",
+            "SOW/FRS gap (FR-DL-01, FR-DL-02): No 'Master Listing' Excel upload button exists on Master List.",
             el=panel,
-            el_label="No Master Listing Excel upload (PDF/image only)",
+            el_label="No Master Listing Excel upload",
         )
+    if ml_btn.get_attribute("aria-expanded") != "true":
+        ml_btn.click()
+    card = c.page.locator("main [data-slot='card']").filter(has_text="Add the Master Listing").first
+    card.wait_for(state="visible", timeout=10000)
+
+    xlsx_path = cf.stage_file(c, config.CRAFTED_DIR / "TD-MASTER-LISTING.xlsx", stem_override="TD-MASTER-LISTING", unique=True)
+    card.locator("input[type='file']").first.set_input_files(str(xlsx_path))
+    status_el = card.locator("p[role='status']").first
+    status_el.wait_for(state="visible", timeout=20000)
+    status_txt = status_el.inner_text().strip()
+    c.ready()
+    c.shot("master_listing_uploaded")
+
+    c.check(
+        "cases added" in status_txt or "already listed" in status_txt,
+        f"Master Listing Excel uploaded: {status_txt}",
+        f"Unexpected Master Listing status: {status_txt}",
+        el=card,
+    )
+    # Verify Missing Form filter & POL-P-ML001 row
+    mf_chip = c.page.locator("[aria-label='Filter cases'] button").filter(has_text=re.compile(r"^Missing Form\b")).first
+    c.check(mf_chip.count() > 0, "Missing Form filter chip present on Master List")
+    mf_chip.click()
+    c.page.wait_for_timeout(400)
+    c.shot("master_listing_missing_form_rows")
+    body = c.main_text()
+    c.check("Missing Form" in body and ("P-ML001" in body or "POL-" in body),
+            "Listed cases without a CFF form appear with status 'Missing Form'")
 
 
 @tc("TC-UPL-02")

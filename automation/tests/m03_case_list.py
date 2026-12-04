@@ -52,7 +52,7 @@ def lst_02(c):
     c.shot("case_list_filters")
 
     # FRS FR-SEL-03 also requires searching by case ID and agent
-    search_box = c.page.locator("main input[type='search'], main input[placeholder*='Search' i], main input[aria-label*='Search' i]")
+    search_box = c.page.locator("main input[aria-label='Search cases'], main input[type='search'], main input[placeholder*='Search' i]").first
     c.check(
         search_box.count() > 0,
         "Search input (by Case ID / Agent) is present on Master List",
@@ -60,6 +60,21 @@ def lst_02(c):
         el=chips,
         el_label="Filter chips exist, but no Case ID / Agent search box",
     )
+    # Test actual search filtering by Case ID
+    cid = c.state["cases"].get("TD-MPOS") or cf.find_existing_case_on_list(c, ["UPL-", "POL-"])
+    if cid:
+        search_box.fill(cid)
+        c.page.wait_for_timeout(350)
+        c.shot("case_list_search_by_id")
+        rows_after = c.page.locator("main tbody tr")
+        c.check(
+            rows_after.count() >= 1 and cid in rows_after.first.inner_text(),
+            f"Searching '{cid}' filters Master List to matching case(s) ({rows_after.count()} row)",
+            f"Search for '{cid}' did not show matching row",
+            el=search_box,
+        )
+        search_box.fill("")
+        c.page.wait_for_timeout(250)
 
 
 @tc("TC-LST-03")

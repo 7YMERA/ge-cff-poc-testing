@@ -137,16 +137,22 @@ def chk_12(c):
 
 @tc("TC-CHK-13")
 def chk_13(c):
-    """Suggested feedback drafted for the agent (TD-CFF-02) (FR-AS-09)."""
+    """Suggested feedback drafted for the agent (TD-CFF-02) (FR-AS-09, PGECFFR-29)."""
     cid, s = _open_td(c, "TD-CFF-02")
     res_card = cf.area_card(c, "Result")
-    feedback_loc = c.page.locator("main").filter(has_text=re.compile(r"suggested\s+feedback|feedback\s+for\s+(the\s+)?agent", re.I))
-    comment_val = c.page.locator("#case-comment").input_value() if c.page.locator("#case-comment").count() else ""
+    fb = c.page.locator("#case-feedback")
+    fb_val = fb.input_value().strip() if fb.count() else ""
     c.shot("chk13_suggested_feedback")
     c.check(
-        feedback_loc.count() > 0 or bool(comment_val.strip()),
-        f"Suggested agent feedback drafted on {cid}",
-        "SOW/FRS gap (FR-AS-09): No AI-drafted 'Suggested feedback for the agent' is generated on the Case page (#case-comment starts blank).",
+        fb.count() > 0 and bool(fb_val),
+        f"Suggested agent feedback drafted on {cid}: {fb_val[:140]}",
+        "SOW/FRS gap (FR-AS-09): No AI/rule-drafted 'Feedback for the agent' (#case-feedback) is populated on the Case page.",
         el=res_card,
         el_label="No Suggested Feedback drafted for agent",
+    )
+    c.check(
+        bool(re.search(r"P/I|premium|30%|reason", fb_val, re.I)),
+        "Drafted feedback reflects the P/I finding",
+        f"Drafted feedback did not mention P/I issue: {fb_val[:200]}",
+        el=fb,
     )

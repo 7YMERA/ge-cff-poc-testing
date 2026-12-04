@@ -1,2 +1,2 @@
-policy_no,client_name,annual_income,life_priority,plan_code,sum_assured,annualised_premium,pi_reason
-POL-CSV01,Sample CSV Client,100000,Savings & Investment,SIP3,10000,20000,
+Policy Number,Agent Number,Agent Name,Life Priority,Plan Name,CFF Option,Annual Earned Income,Annualised Premium,FNA Shortfall,Recommended Sum Assured,P/I Reason,FNA Reason,Client Needs,ROA Plan,PAD Verdict,PAD Reason,PAD Statement,PAD Justification
+P-CSV01,A201,Agent Tan,Savings & Investment,SmartInvest Premier 3,Option 2,"100,000",24000,,,,,"Save for the future, flexible top-up",SmartInvest Premier 3,match,,,

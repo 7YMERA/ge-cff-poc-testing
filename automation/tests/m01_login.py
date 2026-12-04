@@ -87,7 +87,10 @@ def log_04(c):
                 banner_bg="#c00000",
             )
             raise AssertionError(msg)
-        c.shot("forgot_password_present", page=page)
-        raise Blocked("Forgot password control is present, but completing the Cognito email code reset requires live inbox access.")
+        forgot.first.click()
+        page.wait_for_selector("#reset-email", timeout=10000)
+        c.shot("forgot_password_screen", page=page)
+        c.note("Forgot password? button opens Reset your password screen (#reset-email & Send code visible)")
+        raise Blocked("Forgot password screen is implemented (#reset-email + Send code verified); completing the Cognito email verification code reset requires live mailbox access.")
     finally:
         ctx.close()

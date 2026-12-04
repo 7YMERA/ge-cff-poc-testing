@@ -74,15 +74,25 @@ def apr_03(c):
 
 @tc("TC-APR-01")
 def apr_01(c):
-    """Approver corrects a finding/feedback and approves (FR-AP-04, FR-AP-03)."""
+    """Approver corrects a finding/feedback with a reason and approves (FR-AP-04, FR-AP-03, PGECFFR-30)."""
     cid = _ensure_waiting_approval(c, preferred_key="TD-CFF-03")
     cf.open_case(c, cid, role="Approver")
 
-    # Check if Approver can edit findings or feedback before approving (FR-AP-04)
-    can_amend = (
-        c.page.locator("main button", has_text=re.compile(r"Override|Accept|Edit", re.I)).count() > 0
-        or c.page.locator("#case-comment").count() > 0
-    )
+    fix_fb = c.page.locator("#fix-feedback")
+    fix_why = c.page.locator("#fix-why")
+    save_corr = c.page.get_by_role("button", name="Save correction", exact=True)
+    has_fix = fix_fb.count() > 0 and fix_why.count() > 0 and save_corr.count() > 0
+
+    if has_fix:
+        # 1. Amend a finding decision as Approver
+        cf.checker_decide_area(c, "Premium / Income ratio", accept=True, reason="Approver verified P/I supporting evidence.")
+        # 2. Amend feedback & save correction with reason
+        fix_fb.fill("Approver updated feedback: P/I supporting documents verified and accepted.")
+        fix_why.fill("Clarified agent feedback before approval.")
+        save_corr.click()
+        c.page.locator("ul[aria-label='Approver corrections']").wait_for(state="visible", timeout=15000)
+        c.ready()
+        c.shot("apr01_approver_correction_saved")
 
     # Approve the case regardless so downstream Review Record & Admin tests have an Approved case
     cf.approver_approve(c)
@@ -93,11 +103,16 @@ def apr_01(c):
     c.check(s["status"] == "Approved", f"{cid} moved to status Approved", f"Expected Approved, got '{s['status']}'")
     c.check("Approver" in s["full_text"], "Approver name/action recorded in audit trail")
     c.check(
-        can_amend,
-        "Approver could amend findings/feedback before approving (FR-AP-04)",
-        f"Case {cid} was approved and recorded (FR-AP-03 passed), BUT SOW/FRS gap (FR-AP-04): Approver has no edit/override controls on findings or feedback before approving.",
+        has_fix,
+        "Approver amended finding and feedback with reason before approving (FR-AP-04)",
+        f"Case {cid} was approved (FR-AP-03), BUT SOW/FRS gap (FR-AP-04): Approver has no edit/correction controls before approving.",
         el=cf.area_card(c, "Result"),
         el_label="Approver approved, but no finding/feedback edit controls (FR-AP-04)",
+    )
+    c.check(
+        "Corrected by" in s["result_text"],
+        "Approver correction history recorded with name and reason on Result card",
+        "No 'Corrected by' entry shown after Approver saved correction",
     )
 
 

@@ -42,28 +42,27 @@ def rec_01(c):
 
 @tc("TC-REC-02")
 def rec_02(c):
-    """Download the final verdict for an Approved case (FR-AP-05, FR-OU-02)."""
+    """Download the final verdict for an Approved case (FR-AP-05, FR-OU-02, PGECFFR-31)."""
     cid = _find_approved_case(c)
     cf.open_case(c, cid, role="Checker")
-    dl_btn = c.page.locator("main button, main a").filter(has_text=re.compile(r"download|export|verdict|pdf|report", re.I))
+    dl_btn = c.page.get_by_role("button", name="Download final verdict", exact=True)
     c.shot("rec02_case_download_check")
 
     if dl_btn.count() > 0:
         path = c.download(lambda: dl_btn.first.click())
+        content = path.read_text(encoding="utf-8", errors="ignore")
         c.check(path.stat().st_size > 0, f"Downloaded final verdict file '{path.name}' ({path.stat().st_size} bytes)")
+        c.check(
+            cid in content and ("Approved" in content or "Pass" in content or "Fail" in content),
+            f"Final verdict file contains case {cid} and verdict details",
+            f"Downloaded file missing expected case/verdict content: {content[:200]}",
+        )
         return
 
-    # No per-case download button on CasePage -> verify Master List CSV works, then report the FR-OU-02 gap honestly
-    cf.goto_master_list(c, role="Checker")
-    csv_path = c.download(lambda: c.page.get_by_role("button", name="Download CSV", exact=True).click())
-    csv_txt = csv_path.read_text(encoding="utf-8", errors="ignore")
-    c.note(f"Master List CSV downloaded ({csv_path.stat().st_size} bytes); contains {cid}: {cid in csv_txt}")
-    cf.open_case(c, cid, role="Checker")
     c.check(
         False,
         "Per-case Download final verdict button available on Approved case",
-        f"FR-OU-02 gap: No per-case 'Download final verdict' button exists on Approved case {cid} "
-        "(only Master List CSV / Working file CSV on /cff/master-list and print Export Report on /cff Dashboard).",
+        f"FR-OU-02 gap: No per-case 'Download final verdict' button exists on Approved case {cid}.",
         el=cf.area_card(c, "Result"),
         el_label="No per-case verdict download button",
     )

@@ -41,19 +41,28 @@ def chr_01(c):
 
 @tc("TC-CHR-02")
 def chr_02(c):
-    """Checker edits the suggested feedback and saves it (FR-AS-09)."""
+    """Checker edits the suggested feedback and it is kept (FR-AS-09, PGECFFR-29)."""
     cid = c.state.get("chr_case_id") or cf.ensure_case(c, "TD-CFF-02", config.CRAFTED_DIR / "TD-CFF-02.pdf", role="Checker")
     cf.open_case(c, cid, role="Checker")
-    fb_field = c.page.locator("main textarea, main input").filter(has_text=re.compile(r"feedback", re.I))
-    fb_label = c.page.locator("main label").filter(has_text=re.compile(r"feedback", re.I))
-    c.shot("chr02_feedback_check")
+    if cf.read_case_summary(c)["status"] != "Waiting review":
+        cid = cf.ensure_case(c, "TD-CFF-02-CHR", config.CRAFTED_DIR / "TD-CFF-02.pdf", role="Checker", force_new=True)
+        c.state["chr_case_id"] = cid
+        cf.open_case(c, cid, role="Checker")
+
+    fb = c.page.locator("#case-feedback")
     c.check(
-        fb_field.count() > 0 or fb_label.count() > 0,
-        "Suggested feedback field is editable and saveable",
-        "SOW/FRS gap (FR-AS-09): No separate 'Suggested feedback' editor/save control exists; only the overall '#case-comment' textarea exists on Result.",
+        fb.count() > 0,
+        "Feedback for the agent (#case-feedback) editor is present",
+        "SOW/FRS gap (FR-AS-09): No separate '#case-feedback' editor exists on Result.",
         el=cf.area_card(c, "Result"),
-        el_label="No Suggested feedback field/save control",
+        el_label="No Suggested feedback field",
     )
+    edited = "Edited Checker feedback: Please ask the agent to complete Section M with the proposer's income sources for the 35% P/I ratio."
+    fb.fill(edited)
+    c.shot("chr02_feedback_edited")
+    c.check(fb.input_value().strip() == edited, "Checker edited the suggested feedback in #case-feedback")
+    # Also verify it persists once confirmed (confirm if running standalone, else keep for CHR-04/03)
+    c.state["chr_edited_feedback"] = edited
 
 
 @tc("TC-CHR-04")

@@ -89,16 +89,16 @@ def upload_form(c, file_path: Path, *, stem_override: str = None, unique: bool =
     case_id = ""
     error = ""
     if status == "done":
-        link = item.locator("a", has_text=re.compile(r"Open\s+(UPL-\d+|CFF-\d+)")).first
+        link = item.locator("a", has_text=re.compile(r"Open\s+(UPL-\d+|CFF-\d+|POL-[A-Za-z0-9-]+)")).first
         if link.count():
-            m = re.search(r"(UPL-\d+|CFF-\d+)", link.inner_text())
+            m = re.search(r"(UPL-\d+|CFF-\d+|POL-[A-Za-z0-9-]+)", link.inner_text())
             if m:
                 case_id = m.group(1)
         if not case_id:
             # fallback: search Master List table for filename
             row = c.page.locator("main tbody tr").filter(has_text=fname).first
             if row.count():
-                m = re.search(r"(UPL-\d+|CFF-\d+)", row.inner_text())
+                m = re.search(r"(UPL-\d+|CFF-\d+|POL-[A-Za-z0-9-]+)", row.inner_text())
                 if m:
                     case_id = m.group(1)
     elif status == "failed":

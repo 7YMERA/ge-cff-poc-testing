@@ -430,9 +430,9 @@ def _write_form_images(out_dir: Path):
 
     img.save(out_dir / "TD-MPOS.png", "PNG")
     img.save(out_dir / "TD-MPOS.jpg", "JPEG", quality=92)
-    img.save(out_dir / "TD-MPOS.tiff", "TIFF")
+    img.save(out_dir / "TD-MPOS.tiff", "TIFF", compression="tiff_lzw")
 
-    # Also create a TIFF quotation image for TC-UPL-05
+    # Also create a compressed TIFF quotation image for TC-UPL-05 (well under 4.4 MB limit)
     qimg = Image.new("RGB", (1240, 900), "white")
     qdraw = ImageDraw.Draw(qimg)
     qlines = [
@@ -446,7 +446,7 @@ def _write_form_images(out_dir: Path):
     for text, fnt in qlines:
         qdraw.text((70, y), text, fill="black", font=fnt)
         y += 50
-    qimg.save(out_dir / "TD-QUOTATION.tiff", "TIFF")
+    qimg.save(out_dir / "TD-QUOTATION.tiff", "TIFF", compression="tiff_lzw")
 
 
 def _write_blank_pdf(path: Path):
@@ -467,8 +467,8 @@ def _write_unsupported_docx(path: Path):
 
 def _write_sample_csv(path: Path):
     path.write_text(
-        "policy_no,client_name,annual_income,life_priority,plan_code,sum_assured,annualised_premium,pi_reason\n"
-        "POL-CSV01,Sample CSV Client,100000,Savings & Investment,SIP3,10000,20000,\n",
+        "Policy Number,Agent Number,Agent Name,Life Priority,Plan Name,CFF Option,Annual Earned Income,Annualised Premium,FNA Shortfall,Recommended Sum Assured,P/I Reason,FNA Reason,Client Needs,ROA Plan,PAD Verdict,PAD Reason,PAD Statement,PAD Justification\n"
+        "P-CSV01,A201,Agent Tan,Savings & Investment,SmartInvest Premier 3,Option 2,\"100,000\",24000,,,,,\"Save for the future, flexible top-up\",SmartInvest Premier 3,match,,,\n",
         encoding="utf-8",
     )
 
@@ -477,9 +477,9 @@ def _write_master_listing_xlsx(path: Path):
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Master Listing"
-    ws.append(["Case ID", "Policy No", "Agent Code", "Client Name", "Life Priority", "Product", "Status"])
-    ws.append(["ML-001", "P-0001", "A001", "Testing Mother", "Savings & Investment", "SIP3", "Missing Form"])
-    ws.append(["ML-002", "P-0003", "A002", "Sample Client Two", "Medical / HealthCare", "MED1", "Missing Form"])
+    ws.append(["Policy Number", "Agent Number", "Product Code", "Product Name", "Life Priority", "CFF Option", "Policy Status", "Date"])
+    ws.append(["P-ML001", "A001", "SIP3", "SmartInvest Premier 3", "Savings & Investment", "Option 2", "Inforce", "2026-12-01"])
+    ws.append(["P-ML002", "A002", "MED1", "MediCare One", "Medical / HealthCare", "Option 1", "Inforce", "2026-12-01"])
     wb.save(str(path))
 
 
